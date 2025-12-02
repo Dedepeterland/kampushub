@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Keranjang Belanja - KampusHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<!-- Navbar Otomatis -->
+<div id="navbar"></div>
+<script src="/js/navbar.js"></script>
+<script src="/js/notification.js"></script>
+
+<div class="container">
+
+  <h1 class="big-title" style="margin-bottom:25px;">Keranjang Belanja</h1>
+
+  <!-- LIST KERANJANG -->
+  <div id="cart-list" class="reveal">
+    <!-- Diisi oleh cart.js -->
+  </div>
+
+  <!-- TOTAL -->
+  <div class="card reveal" style="margin-top:30px; padding:25px;">
+    <h2 class="section-title" style="margin-bottom:12px;">Total</h2>
+    <div id="totalHarga" style="font-size:24px; font-weight:700; color:var(--primary);">
+      Rp 0
+    </div>
+
+    <button class="btn btn-primary" style="margin-top:20px; width:100%;" onclick="checkout()">
+      Checkout
+    </button>
+  </div>
+
+</div>
+
+<script src="/js/cart.js"></script>
+
+</body>
+</html>

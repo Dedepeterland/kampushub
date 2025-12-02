@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>KampusHub - Marketplace Kampus</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<!-- NAVBAR OTOMATIS -->
+<div id="navbar"></div>
+<script src="/js/navbar.js"></script>
+<script src="/js/notification.js"></script>
+
+<!-- HERO SECTION -->
+<div class="container reveal" 
+     style="margin-top:90px; text-align:center; position:relative;">
+
+  <!-- GRADIENT BACKLIGHT -->
+  <div style="
+      position:absolute;
+      top:-50px;
+      left:50%;
+      transform:translateX(-50%);
+      width:500px;
+      height:500px;
+      background:radial-gradient(circle, rgba(77,82,255,0.25), transparent 70%);
+      filter:blur(70px);
+      z-index:-1;
+    ">
+  </div>
+
+  <!-- TITLE -->
+  <h1 class="big-title" 
+      style="font-size:50px; line-height:1.2; margin-bottom:18px;">
+    Selamat Datang<br>di KampusHub
+  </h1>
+
+  <!-- SUBTEXT -->
+  <p style="
+      color:var(--text-sub);
+      margin-bottom:40px;
+      font-size:20px;
+      line-height:1.8;
+      max-width:720px;
+      margin-left:auto;
+      margin-right:auto;
+    ">
+    Marketplace resmi kampus dengan pengalaman belanja modern.  
+    Cepat, aman, dan mudah untuk kebutuhan harian mahasiswa dan civitas akademika.
+  </p>
+
+  <!-- BUTTON -->
+  <button onclick="window.location.href='/buyer-products.html'"
+    class="btn btn-primary reveal"
+    style="
+      margin:auto; 
+      display:inline-block;
+      padding:14px 26px;
+      font-size:18px;
+      border-radius:16px;
+      box-shadow:0 0 18px rgba(77,82,255,0.45);
+      transition:0.25s ease;
+    "
+    onmouseover="this.style.boxShadow='0 0 28px rgba(77,82,255,0.65)'"
+    onmouseout="this.style.boxShadow='0 0 18px rgba(77,82,255,0.45)'"
+  >
+    Mulai Belanja
+  </button>
+
+</div>
+
+<!-- UNTUK PENJUAL (CENTERED PREMIUM) -->
+<div class="card reveal" 
+     style="
+       margin-top:50px; 
+       padding:40px 30px; 
+       border-radius:24px;
+       position:relative;
+       overflow:hidden;
+       text-align:center;
+     ">
+
+  <!-- subtle glow background -->
+  <div style="
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:radial-gradient(circle at top center, rgba(77,82,255,0.12), transparent 70%);
+      pointer-events:none;
+      z-index:-1;
+  "></div>
+
+  <h2 class="section-title" style="margin-bottom:15px;">
+    Untuk Penjual
+  </h2>
+
+  <p style="
+      color:var(--text-sub);
+      line-height:1.7;
+      font-size:17px;
+      max-width:650px;
+      margin:0 auto 25px auto;
+  ">
+    Mulai menjual produk kepada mahasiswa dan civitas kampus dengan sistem marketplace 
+    yang aman, cepat, dan modern. Buat tokomu sekarang di KampusHub.
+  </p>
+
+  <!-- TOMBOL LOGIN SELLER -->
+  <a class="btn btn-primary" 
+     href="/auth-seller.html"
+     style="
+        padding:12px 24px;
+        display:inline-block;
+        margin-bottom:12px;
+     ">
+     Login Penjual
+  </a>
+</div>
+
+<!-- FOOTER -->
+<footer style="text-align:center; margin-top:70px; padding:30px 0; color:var(--text-faded);">
+  KampusHub © 2024 — Marketplace Mahasiswa
+</footer>
+
+</body>
+</html>

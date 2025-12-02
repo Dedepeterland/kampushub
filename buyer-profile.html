@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Profil Buyer - KampusHub</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div id="navbar"></div>
+<script src="/js/navbar.js"></script>
+<script src="/js/notification.js"></script>
+
+<div class="container">
+
+  <h1 class="big-title" style="margin-bottom:6px;">Profil Saya</h1>
+  <p style="color:var(--text-sub); margin-bottom:30px;">Atur informasi akun & lihat riwayat pembelian</p>
+
+  <!-- PROFIL -->
+  <div class="card reveal" style="display:flex; gap:25px; align-items:flex-start; padding:30px; flex-wrap:wrap;">
+
+    <img id="buyerPhoto" src="/img/default-user.png"
+      style="width:120px; height:120px; border-radius:50%; object-fit:cover;">
+
+    <div style="flex:1; min-width:260px;">
+
+      <label>Nama Lengkap</label>
+      <input type="text" id="buyerName" class="input">
+
+      <label>NIM / Email</label>
+      <input type="text" id="buyerEmail" class="input">
+
+      <label>No HP</label>
+      <input type="text" id="buyerPhone" class="input">
+
+      <label>Fakultas / Prodi</label>
+      <input type="text" id="buyerFaculty" class="input">
+
+      <label>Foto Profil</label>
+      <input type="file" id="buyerPhotoInput" class="input">
+
+      <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="saveProfile()">Simpan Profil</button>
+
+    </div>
+  </div>
+
+  <!-- RIWAYAT ORDER -->
+  <div class="card reveal" style="margin-top:35px; padding:30px;">
+    <h2 class="section-title">Riwayat Pembelian</h2>
+    <div id="historyList" style="margin-top:20px;">Memuat...</div>
+  </div>
+
+</div>
+
+<script src="/js/buyer-profile.js"></script>
+
+</body>
+</html>

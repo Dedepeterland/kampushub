@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Detail Produk - KampusHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<script src="/js/navbar.js"></script>
+<script src="/js/notification.js"></script>
+
+<div class="container">
+
+  <h1 class="big-title" style="margin-top: 30px;">Detail Produk</h1>
+
+  <!-- TEMPAT DETAIL PRODUK -->
+  <div id="info" class="card" style="margin-top: 25px; padding: 28px;">
+    Memuat produk...
+  </div>
+
+  <!-- JUMLAH -->
+  <div style="margin-top: 25px;">
+    <h3 class="section-title" style="margin-bottom: 10px;">Jumlah</h3>
+    <input type="number" id="qty" class="input" style="width: 120px;" value="1" min="1">
+  </div>
+
+  <!-- BUTTON ACTION -->
+  <div style="margin-top: 25px; display:flex; gap:14px;">
+    <button class="btn btn-primary" onclick="addToCart()">Tambah ke Keranjang</button>
+    <button class="btn btn-gray" onclick="order()">Pesan Sekarang</button>
+  </div>
+
+</div>
+
+
+<script>
+function addToCart() {
+  const qty = Number(document.getElementById("qty").value);
+  if (!qty || qty < 1) { alert("Jumlah tidak valid"); return; }
+
+  let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+  let existing = cart.find(item => item.productId == id);
+
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    cart.push({
+      productId: Number(id),
+      name: productData.name,
+      price: productData.price,
+      imageUrl: productData.imageUrl,
+      qty: qty
+    });
+  }
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert("Berhasil ditambahkan ke keranjang!");
+}
+</script>
+
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("id");
+
+  async function loadProduct() {
+    const res = await fetch("/api/products");
+    const data = await res.json();
+
+    const product = data.data.find(p => p.id == id);
+    if (!product) {
+      document.getElementById("info").innerHTML = "<p>Produk tidak ditemukan.</p>";
+      return;
+    }
+
+    window.productData = product;
+
+    document.getElementById("info").innerHTML = `
+      <img src="${product.imageUrl}" style="width:100%; border-radius:20px; margin-bottom:18px;">
+      <h2 style="font-size:28px; font-weight:700; margin-bottom:6px;">${product.name}</h2>
+
+      <p style="color:var(--text-faded); margin-bottom:10px;">${product.category}</p>
+
+      <h3 style="font-size:24px; font-weight:700; color:var(--primary); margin-bottom:10px;">
+        Rp ${product.price}
+      </h3>
+
+      <p style="margin-bottom:12px; color:var(--text-sub); line-height:1.6;">
+        ${product.description}
+      </p>
+
+      <p style="color:var(--text-faded);">
+        <b>Stok:</b> ${product.stock}
+      </p>
+    `;
+  }
+
+  async function order() {
+    const qty = Number(document.getElementById("qty").value);
+    if (!qty || qty < 1) { alert("Jumlah tidak valid"); return; }
+
+    const res = await fetch("/api/orders?role=buyer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productId: Number(id),
+        quantity: qty
+      })
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      alert("Gagal membuat order: " + data.message);
+      return;
+    }
+
+    alert("Berhasil memesan! Lihat 'Order Saya'.");
+    window.location.href = "/buyer-orders.html";
+  }
+
+  loadProduct();
+</script>
+
+</body>
+</html>

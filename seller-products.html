@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Produk Saya – Penjual KampusHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div id="navbar"></div>
+<script src="/js/navbar.js"></script>
+
+<div class="container" style="margin-top:40px;">
+
+  <h1 class="big-title">Produk Saya</h1>
+
+  <!-- FORM TAMBAH PRODUK -->
+  <div class="card reveal" style="padding:30px; margin-top:25px;">
+    <h2 class="section-title">Tambah Produk</h2>
+
+    <form id="addForm" style="margin-top:20px;">
+
+      <input type="text" id="name" class="input" placeholder="Nama Produk" required>
+
+      <input type="number" id="price" class="input" placeholder="Harga" required>
+
+      <input type="number" id="stock" class="input" placeholder="Stok" required>
+
+      <select id="category" class="select">
+        <option value="makanan">Makanan</option>
+        <option value="minuman">Minuman</option>
+        <option value="alat-tulis">Alat Tulis</option>
+        <option value="fashion">Fashion</option>
+        <option value="elektronik">Elektronik</option>
+        <option value="lainnya">Lainnya</option>
+      </select>
+
+      <textarea id="description" class="input" style="height:120px;" placeholder="Deskripsi produk..."></textarea>
+
+      <input type="text" id="imageUrl" class="input" placeholder="URL Gambar Produk">
+
+      <button type="submit" class="btn btn-primary" style="margin-top:10px; width:100%;">
+        Simpan Produk
+      </button>
+
+    </form>
+  </div>
+
+  <!-- LIST PRODUK -->
+  <div class="card reveal" style="padding:30px; margin-top:30px;">
+    <h2 class="section-title">Daftar Produk Anda</h2>
+
+    <div id="productList" style="margin-top:20px;">Memuat...</div>
+  </div>
+
+</div>
+
+
+<script>
+async function loadProducts() {
+  const res = await fetch("/api/sellers/products?role=seller");
+  const data = await res.json();
+
+  const list = document.getElementById("productList");
+  list.innerHTML = "";
+
+  if (!data.success || data.data.length === 0) {
+    list.innerHTML = `<div class="card" style="padding:20px;">Belum ada produk.</div>`;
+    return;
+  }
+
+  data.data.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "card reveal";
+    div.style.marginBottom = "15px";
+    div.style.padding = "20px";
+
+    div.innerHTML = `
+      <b style="font-size:18px;">${p.name}</b><br>
+      <span style="color:var(--text-sub);">Harga: Rp ${p.price}</span><br>
+      <span style="color:var(--text-sub);">Stok: ${p.stock}</span><br>
+      <span style="color:var(--text-sub);">Kategori: ${p.category}</span><br><br>
+
+      <button class="btn btn-primary" onclick="editProduk(${p.id})">Edit</button>
+      <button class="btn btn-danger" onclick="hapusProduk(${p.id})">Hapus</button>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+async function hapusProduk(id) {
+  if (!confirm("Yakin ingin menghapus produk ini?")) return;
+
+  const res = await fetch(`/api/sellers/products/${id}?role=seller`, {
+    method: "DELETE"
+  });
+
+  const data = await res.json();
+  if (data.success) {
+    alert("Produk dihapus");
+    loadProducts();
+  }
+}
+
+async function editProduk(id) {
+  const nama = prompt("Nama baru produk:");
+  if (!nama) return;
+
+  const res = await fetch(`/api/sellers/products/${id}?role=seller`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: nama })
+  });
+
+  const data = await res.json();
+  if (data.success) {
+    alert("Produk diperbarui!");
+    loadProducts();
+  }
+}
+
+// FORM TAMBAH PRODUK
+document.getElementById("addForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const body = {
+    name: name.value,
+    price: Number(price.value),
+    stock: Number(stock.value),
+    category: category.value,
+    description: description.value,
+    imageUrl: imageUrl.value
+  };
+
+  const res = await fetch("/api/sellers/products?role=seller", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+    alert("Produk berhasil ditambahkan!");
+    e.target.reset();
+    loadProducts();
+  } else {
+    alert("Gagal menambahkan produk: " + data.message);
+  }
+});
+
+loadProducts();
+</script>
+
+</body>
+</html>

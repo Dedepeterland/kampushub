@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Order Masuk – Penjual KampusHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div id="navbar"></div>
+<script src="/js/navbar.js"></script>
+
+<div class="container" style="margin-top:40px;">
+
+  <h1 class="big-title">Order Masuk</h1>
+  <p style="color:var(--text-sub); margin-bottom:25px;">Order yang masuk ke toko Anda.</p>
+
+  <div id="orderList">Memuat...</div>
+
+</div>
+
+<script>
+async function loadOrders() {
+  const res = await fetch("/api/seller/orders?role=seller");
+  const data = await res.json();
+
+  const container = document.getElementById("orderList");
+  container.innerHTML = "";
+
+  if (!data.success || data.data.length === 0) {
+    container.innerHTML = `<div class="card" style="padding:18px;">Belum ada order masuk.</div>`;
+    return;
+  }
+
+  data.data.forEach(o => {
+    const card = document.createElement("div");
+    card.className = "card reveal";
+    card.style.marginBottom = "18px";
+    card.style.padding = "22px";
+
+    card.innerHTML = `
+      <h2 class="section-title" onclick="goDetail(${o.id})" style="cursor:pointer; color:var(--primary);">
+        Order #${o.id}
+      </h2>
+
+      <p style="color:var(--text-sub);">
+        <b>Total:</b> Rp ${o.totalAmount}
+      </p>
+      <p style="color:var(--text-sub);">
+        <b>Jumlah:</b> ${o.quantity}
+      </p>
+
+      <p style="margin-top:6px;">
+        <b>Status:</b> 
+        <span style="padding:6px 12px; border-radius:10px; background:${getStatusColor(o.status)}; color:white;">
+          ${o.status}
+        </span>
+      </p>
+
+      <p style="color:var(--text-faded); margin-top:4px;">
+        <b>Tanggal:</b> ${o.createdAt.split("T")[0]}
+      </p>
+
+      <div style="margin-top:15px;">
+        ${generateButtons(o)}
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+function goDetail(id) {
+  window.location.href = "/seller-order-detail.html?id=" + id;
+}
+
+function getStatusColor(status) {
+  switch (status) {
+    case "pending": return "#757575";
+    case "diproses": return "#1976d2";
+    case "siap": return "#f57c00";
+    case "selesai": return "#43a047";
+    default: return "#555";
+  }
+}
+
+function generateButtons(o) {
+  if (o.status === "pending") {
+    return `<button class="btn btn-primary" onclick="updateStatus(${o.id}, 'diproses')">Mulai Proses</button>`;
+  }
+
+  if (o.status === "diproses") {
+    return `<button class="btn btn-warning" onclick="updateStatus(${o.id}, 'siap')">Tandai Siap Diambil</button>`;
+  }
+
+  if (o.status === "siap") {
+    return `<button class="btn btn-success" onclick="updateStatus(${o.id}, 'selesai')">Selesaikan Order</button>`;
+  }
+
+  return `<i style="color:var(--text-faded);">Order sudah selesai ✔</i>`;
+}
+
+async function updateStatus(id, newStatus) {
+  const res = await fetch(`/api/order/${id}/status?role=seller`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: newStatus })
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+    alert("Status order diperbarui!");
+    loadOrders();
+  } else {
+    alert("Gagal memperbarui: " + data.message);
+  }
+}
+
+loadOrders();
+</script>
+
+</body>
+</html>

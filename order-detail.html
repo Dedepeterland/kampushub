@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Detail Order</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div id="navbar"></div>
+<script src="/js/navbar.js"></script>
+
+<div class="container" style="margin-top:40px;">
+
+  <h1 class="big-title">Detail Order</h1>
+
+  <!-- DETAIL ORDER -->
+  <div id="order" class="card reveal" style="margin-top:25px; padding:28px;">
+    Memuat detail...
+  </div>
+
+  <!-- UPLOAD BUKTI -->
+  <div class="card reveal" style="margin-top:35px; padding:28px;">
+    <h2 class="section-title" style="margin-bottom:15px;">Upload Bukti Pembayaran</h2>
+    <input type="file" id="buktiInput" class="input">
+    <button class="btn btn-primary" style="margin-top:15px; width:100%;" onclick="uploadBukti()">
+      Upload
+    </button>
+  </div>
+
+  <!-- CHAT -->
+  <div class="card reveal" style="margin-top:35px; padding:28px;">
+    <h2 class="section-title">Chat dengan Penjual</h2>
+
+    <div id="chatBox"
+         style="height:250px; overflow-y:auto; background:#14162f; border-radius:15px; padding:15px; margin-top:15px; border:1px solid var(--border-light); color:var(--text-main);">
+      Memuat chat...
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:15px;">
+      <input type="text" id="chatInput" class="input" placeholder="Tulis pesan..." style="flex:1;">
+      <button class="btn btn-primary" onclick="sendChat()">Kirim</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="/js/order-detail.js"></script>
+<script src="/js/notification.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,285 @@
+/* ============================================================
+   KAMPUSHUB — DARK MODE PREMIUM THEME
+   Global Styles v2 (FINAL)
+   ============================================================ */
+
+/* ====== COLORS ====== */
+:root {
+  --bg-main: #0f1129;
+  --bg-card: rgba(255,255,255,0.05);
+  --bg-card-strong: rgba(255,255,255,0.10);
+
+  --border-light: rgba(255,255,255,0.10);
+  --border-strong: rgba(255,255,255,0.18);
+
+  --text-main: #ececff;
+  --text-sub: #b8b9d9;
+  --text-faded: #7f80a5;
+
+  --primary: #4d52ff;
+  --primary-soft: rgba(77,82,255,0.25);
+
+  --success: #43a047;
+  --danger: #e53935;
+  --warning: #ffa726;
+}
+
+/* ====== RESET ====== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  background: var(--bg-main);
+  color: var(--text-main);
+  min-height: 100vh;
+}
+
+/* ====== CONTAINER ====== */
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 24px;
+}
+
+/* ====== TITLES ====== */
+.big-title {
+  font-size: 40px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+/* ====== CARD ====== */
+.card {
+  background: var(--bg-card);
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+  transition: 0.25s ease;
+}
+
+.card:hover {
+  background: var(--bg-card-strong);
+  transform: translateY(-5px);
+  border-color: var(--border-strong);
+}
+
+/* ====== BUTTONS ====== */
+.btn {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.25s;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #6b70ff;
+}
+
+.btn-gray {
+  background: #1a1c3b;
+  color: var(--text-main);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-warning {
+  background: var(--warning);
+  color: #1a1a1a;
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+}
+
+/* ====== INPUTS ====== */
+.input,
+.select,
+textarea.input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #14162f;
+  border: 1px solid #2a2d4e;
+  color: var(--text-main);
+  margin-top: 8px;
+  margin-bottom: 16px;
+  resize: none;
+}
+
+.input::placeholder {
+  color: var(--text-faded);
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+/* ====== NAVBAR ====== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 99;
+  background: rgba(15,17,41,0.85);
+  backdrop-filter: blur(10px);
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.nav a {
+  color: var(--text-main);
+  text-decoration: none;
+  margin-left: 20px;
+  font-weight: 500;
+}
+
+.logout {
+  cursor: pointer;
+  color: #ff6b6b;
+  margin-left: 20px;
+}
+
+/* ====== GRID ====== */
+.grid {
+  display: grid;
+  gap: 20px;
+}
+
+/* ====== PRODUCT GRID ====== */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.product-card {
+  background: var(--bg-card);
+  padding: 22px;
+  border-radius: 24px;
+  cursor: pointer;
+  border: 1px solid var(--border-light);
+  transition: .25s;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  background: var(--bg-card-strong);
+  border-color: var(--border-strong);
+}
+
+.product-card img {
+  width: 100%;
+  height: 170px;
+  border-radius: 18px;
+  object-fit: cover;
+  margin-bottom: 12px;
+}
+
+.product-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.product-price {
+  font-size: 17px;
+  font-weight: 700;
+  color: #76a4ff;
+}
+
+/* ====== FILTER AREA ====== */
+.filter-bar {
+  margin-top: 20px;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.filter-input,
+.filter-select {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-light);
+  background: #14162f;
+  color: var(--text-main);
+}
+
+/* ====== CHAT BOX ====== */
+.chat-box {
+  background: #14162f;
+  border-radius: 15px;
+  padding: 15px;
+  border: 1px solid var(--border-light);
+  color: var(--text-main);
+}
+
+/* ====== BADGE STATUS (seller) ====== */
+.badge {
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  color: white;
+}
+
+.badge.pending { background: #757575; }
+.badge.diproses { background: #1976d2; }
+.badge.siap { background: #f57c00; }
+.badge.selesai { background: #43a047; }
+
+/* ====== SKELETON ====== */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.05) 0%,
+    rgba(255,255,255,0.15) 50%,
+    rgba(255,255,255,0.05) 100%
+  );
+  animation: shimmer 1.5s infinite;
+  border-radius: 20px;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200px 0; }
+  100% { background-position: 200px 0; }
+}
+
+/* ====== ANIMATION ====== */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp .6s forwards;
+}
+
+@keyframes fadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

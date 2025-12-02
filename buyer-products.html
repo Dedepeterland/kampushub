@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Produk – KampusHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div id="navbar"></div>
+<script src="/js/navbar.js"></script>
+
+<div class="container reveal">
+
+  <h1 class="big-title">Katalog Produk</h1>
+
+  <!-- FILTER BAR -->
+  <div class="card reveal" style="padding:20px; margin-top:20px; display:flex; gap:14px; flex-wrap:wrap;">
+    <input 
+      type="text" 
+      id="search" 
+      class="input" 
+      placeholder="Cari produk..." 
+      style="max-width:280px;"
+    >
+
+    <select id="filterCategory" class="select" style="max-width:260px;">
+      <option value="semua">Semua kategori</option>
+      <option value="makanan">Makanan</option>
+      <option value="minuman">Minuman</option>
+      <option value="fashion">Fashion</option>
+      <option value="alat-tulis">Alat Tulis</option>
+      <option value="elektronik">Elektronik</option>
+      <option value="lainnya">Lainnya</option>
+    </select>
+  </div>
+
+  <!-- LOADING SKELETON -->
+  <div id="loading" style="margin-top:30px;">
+    <div class="skeleton" style="height:230px; margin-bottom:20px;"></div>
+    <div class="skeleton" style="height:230px; margin-bottom:20px;"></div>
+    <div class="skeleton" style="height:230px; margin-bottom:20px;"></div>
+  </div>
+
+  <!-- PRODUK LIST -->
+  <div id="productList" class="product-grid" style="display:none; margin-top:30px;"></div>
+
+</div>
+
+<script>
+let allProducts = [];
+
+// LOAD DATA AWAL
+async function loadProducts() {
+  document.getElementById("loading").style.display = "block";
+  document.getElementById("productList").style.display = "none";
+
+  const res = await fetch("/api/products");
+  const data = await res.json();
+
+  const list = document.getElementById("productList");
+  list.innerHTML = "";
+
+  // SIMPAN KE MEMORY
+  allProducts = data.success ? data.data : [];
+
+  renderProducts(allProducts);
+
+  document.getElementById("loading").style.display = "none";
+  list.style.display = "grid";
+}
+
+// RENDER PRODUK
+function renderProducts(products) {
+  const list = document.getElementById("productList");
+  list.innerHTML = "";
+
+  if (!products.length) {
+    list.innerHTML = `<div class="card" style="padding:20px;">Tidak ada produk ditemukan.</div>`;
+    return;
+  }
+
+  products.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "product-card reveal";
+
+    card.innerHTML = `
+      <img src="${p.imageUrl}">
+      <div class="product-name">${p.name}</div>
+      <div class="product-price">Rp ${p.price}</div>
+      <div style="color:var(--text-faded); margin-top:4px;">${p.category || "lainnya"}</div>
+    `;
+
+    card.onclick = () => {
+      window.location.href = "/buyer-product-detail.html?id=" + p.id;
+    };
+
+    list.appendChild(card);
+  });
+}
+
+// FILTER PRODUK
+function applyFilter() {
+  const keyword = document.getElementById("search").value.toLowerCase();
+  const category = document.getElementById("filterCategory").value;
+
+  const filtered = allProducts.filter(p => {
+    const matchName = p.name.toLowerCase().includes(keyword);
+    const matchCat = category === "semua" ? true : p.category === category;
+    return matchName && matchCat;
+  });
+
+  renderProducts(filtered);
+}
+
+// EVENT LISTENERS
+document.getElementById("search").addEventListener("input", applyFilter);
+document.getElementById("filterCategory").addEventListener("change", applyFilter);
+
+// RUN
+loadProducts();
+</script>
+
+</body>
+</html>

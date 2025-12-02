@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>KampusHub – Login & Register</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<script src="/js/navbar.js"></script>
+
+<div style="display:flex; justify-content:center; margin-top:120px;">
+
+  <div class="card reveal" 
+       style="width:440px; padding:35px; border-radius:24px; position:relative;">
+
+    <!-- TAB SWITCH -->
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:25px;">
+      <button class="btn btn-gray" id="tabBuyerLogin"    onclick="showTab('buyer-login')"    style="width:120px;">Buyer Login</button>
+      <button class="btn btn-gray" id="tabSellerLogin"   onclick="showTab('seller-login')"   style="width:120px;">Seller Login</button>
+      <button class="btn btn-gray" id="tabBuyerReg"     onclick="showTab('buyer-register')" style="width:120px;">Buyer Reg</button>
+      <button class="btn btn-gray" id="tabSellerReg"    onclick="showTab('seller-register')" style="width:120px;">Seller Reg</button>
+    </div>
+
+
+    <!-- =============================================================== -->
+    <!-- BUYER LOGIN -->
+    <!-- =============================================================== -->
+    <div id="buyer-login" style="display:block;">
+      <h2 class="section-title" style="text-align:center;">Login Buyer</h2>
+
+      <label>Email</label>
+      <input type="email" id="buyerLoginEmail" class="input" placeholder="Masukkan email">
+
+      <button class="btn btn-primary" style="width:100%; margin-top:10px;"
+              onclick="loginBuyerNow()">
+        Login
+      </button>
+    </div>
+
+
+    <!-- =============================================================== -->
+    <!-- SELLER LOGIN -->
+    <!-- =============================================================== -->
+    <div id="seller-login" style="display:none;">
+      <h2 class="section-title" style="text-align:center;">Login Seller</h2>
+
+      <label>Kode Toko</label>
+      <input type="text" id="sellerCode" class="input" placeholder="Kode toko dari admin">
+
+      <button class="btn btn-primary" style="width:100%; margin-top:10px;"
+              onclick="loginSellerNow()">
+        Login Penjual
+      </button>
+    </div>
+
+
+    <!-- =============================================================== -->
+    <!-- BUYER REGISTER -->
+    <!-- =============================================================== -->
+    <div id="buyer-register" style="display:none;">
+      <h2 class="section-title" style="text-align:center;">Register Buyer</h2>
+
+      <label>Nama Lengkap</label>
+      <input type="text" id="regBuyerName" class="input" placeholder="Nama lengkap">
+
+      <label>Email</label>
+      <input type="email" id="regBuyerEmail" class="input" placeholder="Email aktif">
+
+      <button class="btn btn-primary" style="width:100%; margin-top:10px;"
+              onclick="registerBuyerNow()">
+        Daftar
+      </button>
+    </div>
+
+
+    <!-- =============================================================== -->
+    <!-- SELLER REGISTER -->
+    <!-- =============================================================== -->
+    <div id="seller-register" style="display:none;">
+      <h2 class="section-title" style="text-align:center;">Register Seller</h2>
+
+      <label>Nama Toko</label>
+      <input type="text" id="regSellerName" class="input" placeholder="Nama toko">
+
+      <label>Email Toko</label>
+      <input type="email" id="regSellerEmail" class="input" placeholder="Email toko">
+
+      <label>Password / PIN</label>
+      <input type="password" id="regSellerPass" class="input" placeholder="Buat password atau PIN">
+
+      <label>No HP</label>
+      <input type="text" id="regSellerPhone" class="input" placeholder="Nomor HP">
+
+      <button class="btn btn-primary" style="width:100%; margin-top:10px;"
+              onclick="registerSellerNow()">
+        Daftar Penjual
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+
+
+<!-- =============================================================== -->
+<!-- TAB SWITCHING -->
+<!-- =============================================================== -->
+<script>
+function showTab(tab) {
+  const tabs = ["buyer-login","seller-login","buyer-register","seller-register"];
+  tabs.forEach(id => document.getElementById(id).style.display = "none");
+  document.getElementById(tab).style.display = "block";
+
+  const buttons = ["tabBuyerLogin","tabSellerLogin","tabBuyerReg","tabSellerReg"];
+  buttons.forEach(id => document.getElementById(id).classList.remove("btn-primary"));
+  
+  if(tab === "buyer-login")  tabBuyerLogin.classList.add("btn-primary");
+  if(tab === "seller-login") tabSellerLogin.classList.add("btn-primary");
+  if(tab === "buyer-register") tabBuyerReg.classList.add("btn-primary");
+  if(tab === "seller-register") tabSellerReg.classList.add("btn-primary");
+}
+</script>
+
+
+
+
+<!-- =============================================================== -->
+<!-- AUTH FUNCTIONS -->
+<!-- =============================================================== -->
+
+<!-- LOGIN BUYER -->
+<script>
+async function loginBuyerNow() {
+  const email = buyerLoginEmail.value.trim();
+  if (!email) return alert("Email wajib diisi");
+
+  const res = await fetch("/api/buyers/login", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ email })
+  });
+
+  const data = await res.json();
+  if (!data.success) return alert(data.message);
+
+  localStorage.setItem("role", "buyer");
+  localStorage.setItem("userId", data.data.userId);
+  localStorage.setItem("buyerName", data.data.name);
+
+  alert("Login berhasil!");
+  window.location.href = "/buyer-products.html";
+}
+</script>
+
+
+<!-- LOGIN SELLER -->
+<script>
+async function loginSellerNow() {
+  const code = sellerCode.value.trim();
+  if (!code) return alert("Kode toko wajib diisi");
+
+  const res = await fetch("/api/sellers/login", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ code })
+  });
+
+  const data = await res.json();
+  if (!data.success) return alert(data.message);
+
+  localStorage.setItem("role", "seller");
+  localStorage.setItem("sellerId", data.data.id);
+
+  alert("Login penjual berhasil!");
+  window.location.href = "/seller-dashboard.html";
+}
+</script>
+
+
+<!-- REGISTER BUYER -->
+<script>
+async function registerBuyerNow() {
+  const name = regBuyerName.value.trim();
+  const email = regBuyerEmail.value.trim();
+
+  if (!name || !email) return alert("Semua field wajib diisi");
+
+  const res = await fetch("/api/buyers/register", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({ name, email })
+  });
+
+  const data = await res.json();
+  if (!data.success) return alert(data.message);
+
+  alert("Registrasi pembeli berhasil! Silakan login.");
+  showTab("buyer-login");
+}
+</script>
+
+
+<!-- REGISTER SELLER -->
+<script>
+async function registerSellerNow() {
+  const name = regSellerName.value.trim();
+  const email = regSellerEmail.value.trim();
+  const pass = regSellerPass.value.trim();
+  const phone = regSellerPhone.value.trim();
+
+  if (!name || !email || !pass || !phone)
+    return alert("Semua field wajib diisi");
+
+  const body = {
+    name,
+    email,
+    password: pass,
+    phone
+  };
+
+  const res = await fetch("/api/sellers/register", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body)
+  });
+
+  const data = await res.json();
+  if (!data.success) return alert(data.message);
+
+  alert("Registrasi penjual berhasil! Tunggu ACC admin untuk mendapat kode toko.");
+  showTab("seller-login");
+}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const tab = localStorage.getItem("authTab");
+  if (tab === "seller-register") {
+    showTab("seller-register");
+  }
+});
+</script>
+<script>
+localStorage.removeItem("authTab");
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const tab = localStorage.getItem("authTab");
+  if (tab) {
+    showTab(tab);
+    localStorage.removeItem("authTab");
+  }
+});
+</script>
+
+</body>
+</html>

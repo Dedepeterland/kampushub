@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - KampusHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div id="navbar"></div>
+<script src="/js/navbar.js"></script>
+<script src="/js/notification.js"></script>
+
+
+<div class="container reveal">
+
+  <!-- TITLE -->
+  <h1 class="big-title">Dashboard Admin</h1>
+  <p class="text-muted" style="margin-top:-10px;">
+    Kelola penjual, verifikasi toko, dan pantau aktivitas marketplace.
+  </p>
+  <button class="btn btn-danger" onclick="logout()" style="margin-top:10px;">Logout</button>
+
+
+
+  <!-- ========= SELLER PENDING ========== -->
+  <div class="card reveal" style="margin-top:40px;">
+    <h2 class="section-title">Seller Pending Approval</h2>
+    <div id="pendingSellers">Memuat...</div>
+  </div>
+
+
+
+  <!-- ========= SELLER APPROVED ========== -->
+  <div class="card reveal" style="margin-top:40px;">
+    <h2 class="section-title">Seller Approved</h2>
+
+    <!-- SEARCH + SORT -->
+    <div style="display:flex; gap:10px; margin-bottom:15px;">
+
+      <input id="sellerSearch" 
+             oninput="applySellerFilters()"
+             placeholder="Cari nama/email/kode toko..."
+             style="flex:1; padding:10px; border-radius:10px; border:1px solid #ccc;">
+
+      <select id="sellerSort" onchange="applySellerFilters()" 
+              style="padding:10px; border-radius:10px;">
+        <option value="az">A → Z</option>
+        <option value="za">Z → A</option>
+        <option value="pendapatan-high">Pendapatan Tertinggi</option>
+        <option value="order-high">Order Terbanyak</option>
+        <option value="produk-high">Produk Terbanyak</option>
+      </select>
+
+    </div>
+
+    <div id="approvedSellers">Memuat...</div>
+
+    <!-- PAGINATION -->
+    <div id="sellerPagination" 
+         style="margin-top:15px; display:flex; gap:6px; flex-wrap:wrap;">
+    </div>
+
+  </div>
+
+
+
+  <!-- ========= GLOBAL STATS ========== -->
+  <div class="card reveal" style="margin-top:40px;">
+    <h2 class="section-title">Statistik Global</h2>
+
+    <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:20px;">
+      
+      <div class="card" style="flex:1;">
+        <h3>Total Penjual</h3>
+        <h1 id="statSellers">0</h1>
+      </div>
+
+      <div class="card" style="flex:1;">
+        <h3>Total Pembeli</h3>
+        <h1 id="statBuyers">0</h1>
+      </div>
+
+      <div class="card" style="flex:1;">
+        <h3>Total Order</h3>
+        <h1 id="statOrders">0</h1>
+      </div>
+
+      <div class="card" style="flex:1;">
+        <h3>Total Fee Platform</h3>
+        <h1 id="statFee">Rp 0</h1>
+      </div>
+
+    </div>
+  </div>
+
+
+
+  <!-- ========= CHARTS ========== -->
+  <div class="card reveal" style="margin-top:40px;">
+    <h2 class="section-title">Grafik Order Harian</h2>
+    <canvas id="chartOrderAdmin" style="margin-top:20px;"></canvas>
+  </div>
+
+  <div class="card reveal" style="margin-top:40px;">
+    <h2 class="section-title">Kategori Paling Laris</h2>
+    <canvas id="chartCategoryAdmin" style="margin-top:20px;"></canvas>
+  </div>
+
+
+</div>
+
+
+<!-- ========================================================= -->
+<!--                     SCRIPT BAGIAN BAWAH                  -->
+<!-- ========================================================= -->
+<script>
+
+function cekAdmin() {
+  if (localStorage.getItem("role") !== "admin") {
+    alert("Anda bukan admin!");
+    window.location.href = "/admin-login.html";
+  }
+}
+cekAdmin();
+
+const headers = { "x-role": "admin", "Content-Type": "application/json" };
+
+let approvedData = [];
+let filteredData = [];
+let currentPage = 1;
+let perPage = 10;
+
+
+/* =============================================================
+   PENDING SELLERS
+=============================================================*/
+async function loadPendingSellers() {
+  const res = await fetch("/api/admin/sellers/pending?role=admin", { headers });
+  const data = await res.json();
+  const box = document.getElementById("pendingSellers");
+  box.innerHTML = "";
+
+  if (!data.success || data.data.length === 0) {
+    box.innerHTML = "<p class='text-muted'>Tidak ada seller pending.</p>";
+    return;
+  }
+
+  data.data.forEach(s => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.style.marginBottom = "12px";
+
+    div.innerHTML = `
+      <b>${s.name}</b><br>
+      Email: ${s.email}<br>
+      No HP: ${s.phone}<br><br>
+      <button class="btn btn-primary" onclick="approveSeller(${s.id})">
+        Approve Seller
+      </button>
+    `;
+
+    box.appendChild(div);
+  });
+}
+
+
+/* =============================================================
+   APPROVE SELLER
+=============================================================*/
+async function approveSeller(id) {
+  const res = await fetch(`/api/admin/sellers/${id}/approve?role=admin`, {
+    method: "POST",
+    headers
+  });
+  const data = await res.json();
+
+  if (data.success) {
+    alert("Seller disetujui!\nKode Toko: " + data.data.storeCode);
+    loadPendingSellers();
+    loadApprovedSellers();
+  } else {
+    alert(data.message);
+  }
+}
+
+
+/* =============================================================
+   SEARCH, SORT, FILTER
+=============================================================*/
+function applySellerFilters() {
+  let list = [...approvedData];
+
+  const search = document.getElementById("sellerSearch").value.toLowerCase();
+  const sort = document.getElementById("sellerSort").value;
+
+  if (search) {
+    list = list.filter(s =>
+      s.name.toLowerCase().includes(search) ||
+      s.email.toLowerCase().includes(search) ||
+      s.storeCode.toLowerCase().includes(search)
+    );
+  }
+
+  list.sort((a, b) => {
+    if (sort === "az") return a.name.localeCompare(b.name);
+    if (sort === "za") return b.name.localeCompare(a.name);
+    if (sort === "pendapatan-high") return b.summary.totalPendapatan - a.summary.totalPendapatan;
+    if (sort === "order-high") return b.summary.totalOrder - a.summary.totalOrder;
+    if (sort === "produk-high") return b.summary.totalProduk - a.summary.totalProduk;
+    return 0;
+  });
+
+  filteredData = list;
+  currentPage = 1;
+  renderSellerList();
+}
+
+
+/* =============================================================
+   PAGINATION
+=============================================================*/
+function paginate(list) {
+  const start = (currentPage - 1) * perPage;
+  return list.slice(start, start + perPage);
+}
+
+function renderPagination() {
+  const totalPages = Math.ceil(filteredData.length / perPage);
+  const box = document.getElementById("sellerPagination");
+
+  box.innerHTML = "";
+
+  if (totalPages <= 1) return;
+
+  const prev = document.createElement("button");
+  prev.textContent = "Prev";
+  prev.className = "btn btn-secondary";
+  prev.disabled = currentPage === 1;
+  prev.onclick = () => { currentPage--; renderSellerList(); };
+  box.appendChild(prev);
+
+  for (let i = 1; i <= totalPages; i++) {
+    const btn = document.createElement("button");
+    btn.className = "btn " + (i === currentPage ? "btn-primary" : "btn-light");
+    btn.textContent = i;
+    btn.onclick = () => { currentPage = i; renderSellerList(); };
+    box.appendChild(btn);
+  }
+
+  const next = document.createElement("button");
+  next.textContent = "Next";
+  next.className = "btn btn-secondary";
+  next.disabled = currentPage === totalPages;
+  next.onclick = () => { currentPage++; renderSellerList(); };
+  box.appendChild(next);
+}
+
+
+/* =============================================================
+   RENDER SELLERS (ACCORDION)
+=============================================================*/
+function renderSellerList() {
+  const list = paginate(filteredData);
+  const box = document.getElementById("approvedSellers");
+
+  box.innerHTML = "";
+
+  if (list.length === 0) {
+    box.innerHTML = "<p class='text-muted'>Tidak ditemukan seller.</p>";
+    document.getElementById("sellerPagination").innerHTML = "";
+    return;
+  }
+
+  list.forEach(s => {
+    const wrap = document.createElement("div");
+    wrap.className = "card";
+    wrap.style.marginBottom = "12px";
+    wrap.style.cursor = "pointer";
+
+    wrap.innerHTML = `
+      <div class="acc-head">
+        <b style="font-size:20px;">${s.name}</b><br>
+        <span class="text-muted">${s.email}</span><br>
+        <small>Kode: <span style="color:#76a4ff">${s.storeCode}</span></small>
+      </div>
+
+      <div class="acc-body" style="display:none; margin-top:15px;">
+        <div style="display:flex; gap:20px;">
+          <div style="flex:1;">
+            <b>Total Produk</b><br>
+            <span style="font-size:22px;">${s.summary.totalProduk}</span>
+          </div>
+          <div style="flex:1;">
+            <b>Total Order</b><br>
+            <span style="font-size:22px;">${s.summary.totalOrder}</span>
+          </div>
+          <div style="flex:1;">
+            <b>Pendapatan</b><br>
+            <span style="font-size:22px; color:#20bf6b;">
+              Rp ${s.summary.totalPendapatan.toLocaleString()}
+            </span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    wrap.addEventListener("click", () => {
+      const body = wrap.querySelector(".acc-body");
+      body.style.display = body.style.display === "none" ? "block" : "none";
+    });
+
+    box.appendChild(wrap);
+  });
+
+  renderPagination();
+}
+
+
+/* =============================================================
+   LOAD APPROVED SELLERS
+=============================================================*/
+async function loadApprovedSellers() {
+  const res = await fetch("/api/admin/sellers/approved?role=admin", { headers });
+  const data = await res.json();
+
+  approvedData = [];
+
+  for (const s of data.data) {
+    const statRes = await fetch(`/api/admin/sellers/${s.id}/summary?role=admin`);
+    const stat = await statRes.json();
+
+    approvedData.push({
+      ...s,
+      summary: stat.success ? stat.data : {
+        totalProduk: 0,
+        totalOrder: 0,
+        totalPendapatan: 0
+      }
+    });
+  }
+
+  applySellerFilters();
+}
+
+
+/* =============================================================
+   LOAD STATS
+=============================================================*/
+async function loadStats() {
+  const res = await fetch("/api/admin/stats?role=admin");
+  const data = await res.json();
+  if (!data.success) return;
+
+  const st = data.data;
+
+  statSellers.textContent = st.totalSellers;
+  statBuyers.textContent = st.totalBuyers;
+  statOrders.textContent = st.totalOrders;
+  statFee.textContent = "Rp " + st.totalFeePlatform.toLocaleString();
+
+  new Chart(chartOrderAdmin, {
+    type: "line",
+    data: {
+      labels: Object.keys(st.orderPerHari),
+      datasets: [{
+        label: "Order Harian",
+        data: Object.values(st.orderPerHari),
+        borderColor: "#4d52ff",
+        backgroundColor: "rgba(77,82,255,0.2)",
+        borderWidth: 3,
+        fill: true,
+        tension: 0.3
+      }]
+    }
+  });
+
+  new Chart(chartCategoryAdmin, {
+    type: "pie",
+    data: {
+      labels: Object.keys(st.categoryCount),
+      datasets: [{
+        data: Object.values(st.categoryCount),
+        backgroundColor: [
+          "#4d52ff","#20bf6b","#eb3b5a","#f7b731","#a55eea","#778ca3"
+        ]
+      }]
+    }
+  });
+}
+
+
+/* =============================================================
+   LOGOUT
+=============================================================*/
+function logout() {
+  localStorage.clear();
+  window.location.href = "/admin-login.html";
+}
+
+
+/* =============================================================
+   LOAD ALL AT START
+=============================================================*/
+loadPendingSellers();
+loadApprovedSellers();
+loadStats();
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</body>
+</html>
